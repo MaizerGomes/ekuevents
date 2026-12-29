@@ -27,7 +27,7 @@ def page(path, title, description, body):
     base = '../' * path.count('/')
     home = base or './'
     nav = ''.join(t('a', pt, en, f'href="{base}{"" if base else ""}index.html#{a}"') if base else t('a', pt, en, f'href="#{a}"') for a, pt, en in [
-        ('produto', 'Produto', 'Product'), ('bilhetes', 'Bilhetes', 'Tickets'), ('telemovel', 'Pagamentos', 'Payments'), ('admin', 'Gestão', 'Management'), ('social', 'Redes sociais', 'Social media'), ('clientes', 'Clientes', 'Clients')])
+        ('festas', 'Festas', 'Parties'), ('casamentos', 'Casamentos', 'Weddings'), ('bilhetes', 'Bilhetes', 'Tickets'), ('telemovel', 'Pagamentos', 'Payments'), ('admin', 'Gestão', 'Management'), ('clientes', 'Clientes', 'Clients')])
     html = f'''<!doctype html>
 <html lang="pt">
 <head>
@@ -52,22 +52,105 @@ def page(path, title, description, body):
 def cta(pt, en):
     return f'<section class="dark" id="contacto"><div class="wrap">{t("h2", pt, en)}{t("p", "Diga-nos as datas, o número de participantes e os serviços. Preparamos uma demonstração à medida do seu evento.", "Tell us the dates, the number of participants and the services. We will prepare a demonstration shaped to your event.", "class=\"lead\"")}{t("a", "Pedir uma demonstração", "Request a demonstration", f"class=\"button\" href=\"{CONTACT}\"")}</div></section>\n'
 
+def ticker(*words):
+    row = ''.join(t('span', *w) for w in words)
+    return f'<div class="ticker" aria-hidden="true"><div>{row}{row}</div></div>\n'
+
+def tabs(name, *items):
+    """CSS-only tabs: items are (key, (label_pt, label_en), body_html). The first one starts open."""
+    inputs = ''.join(f'<input type="radio" name="{name}" id="{name}-{k}"{" checked" if i == 0 else ""}>' for i, (k, _, _) in enumerate(items))
+    labels = '<div class="labels">' + ''.join(t('label', *l, f'for="{name}-{k}"') for k, l, _ in items) + '</div>'
+    panels = '<div class="panels">' + ''.join(f'<div class="panel {name}-{k}">{body}</div>' for k, _, body in items) + '</div>'
+    return f'<div class="tabs">{inputs}{labels}{panels}</div>'
+
+def mock(head, rows, foot, cls='live'):
+    """An illustrative phone-style card: head (pt, en), rows of ((pt, en), value), foot (pt, en)."""
+    body = ''.join(f'<div>{t("span", *k)}<b>{escape(v)}</b></div>' for k, v in rows)
+    return f'<figure><div class="post {cls}"><header><img src="img/mark.svg" alt="">{t("strong", *head)}</header><div class="rows">{body}</div>{t("p", *foot)}</div>{t("figcaption", "Exemplo ilustrativo", "Illustrative example")}</figure>'
+
 # ---------- product page ----------
 def home():
     b = ''
-    hero = (t('span', 'Festas · Festivais · Desporto · Conferências', 'Parties · Festivals · Sport · Conferences', 'class="eyebrow"')
+    hero = (t('span', 'Festas · Casamentos · Desporto · Conferências', 'Parties · Weddings · Sport · Conferences', 'class="eyebrow"')
             + t('h1', 'O seu evento, sob controlo.', 'Your event, under control.')
-            + t('p', 'Do primeiro bilhete ao fecho das contas: entradas, pagamentos com o telemóvel ou a pulseira, USSD para qualquer telemóvel, serviços no terreno, resultados ao vivo, um site público e publicações automáticas nas redes sociais.', 'From the first ticket to the final accounts: entry, payment by phone or wristband, USSD for any phone, services in the field, live results, a public website and automatic social media posts.', 'class="lead"')
+            + t('p', 'Do convite ou do primeiro bilhete ao fecho das contas: entradas, pagamentos com o telemóvel ou a pulseira, USSD para qualquer telemóvel, festas onde o público participa, casamentos sem papel, resultados ao vivo e redes sociais automáticas.', 'From the invitation or the first ticket to the final accounts: entry, payment by phone or wristband, USSD for any phone, parties where the crowd takes part, paper-free weddings, live results and automatic social media.', 'class="lead"')
             + t('a', 'Pedir uma demonstração', 'Request a demonstration', f'class="button" href="{CONTACT}"')
             + t('a', 'Ver um caso real', 'See a real case', 'class="button ghost" href="casos/maputo-2026/"'))
     b += f'<section><div class="wrap split"><div>{hero}</div><img class="frame" src="img/web-medals.jpg" width="1100" height="773" alt="Quadro de medalhas ao vivo"></div></section>\n'
+    b += ticker(('Festas', 'Parties'), ('Festivais', 'Festivals'), ('Casamentos', 'Weddings'), ('Lobolos', 'Lobolos'), ('Aniversários', 'Birthdays'), ('Baptizados', 'Christenings'),
+                ('Concertos', 'Concerts'), ('Galas', 'Galas'), ('Jogos', 'Games'), ('Torneios', 'Tournaments'), ('Conferências', 'Conferences'), ('Feiras', 'Fairs'))
     b += section('dark', 'numeros', ('Primeiro evento', 'First event'), ('Já usado num evento internacional', 'Already used at an international event'),
         stats(('11', ('delegações', 'delegations')), ('15', ('modalidades', 'sports')), ('15', ('locais', 'venues')), ('1 000+', ('provas no programa', 'events on the programme'))))
-    b += section('white', 'eventos', ('Para quem', 'Who it is for'), ('Um sistema, cada tipo de evento', 'One system, every kind of event'), boxes(
-        (('Festas e festivais', 'Parties and festivals'), ('Bilhetes, promoters, pagamentos com telemóvel ou pulseira, bares, mesas VIP e contas da noite.', 'Tickets, promoters, payment by phone or wristband, bars, VIP tables and the night\'s accounts.')),
-        (('Desporto', 'Sport'), ('Lugares marcados, passes de época, acreditação, marcador ao vivo, classificações, quadros eliminatórios e medalhas.', 'Assigned seats, season passes, accreditation, live scores, standings, knockout brackets and medals.')),
-        (('Conferências e feiras', 'Conferences and fairs'), ('Inscrições, crachás, expositores e stands, agenda, refeições e serviços.', 'Registration, badges, exhibitors and stands, agenda, meals and services.')),
-        (('Institucionais e privados', 'Institutional and private'), ('Convidados, acessos por zona, serviços e relatórios para parceiros e patrocinadores.', 'Guests, access by zone, services and reports for partners and sponsors.'))))
+
+    def panel(lead, items, href, more):
+        return t('p', *lead, 'class="lead"') + ticks(*items) + t('a', *more, f'class="button" href="#{href}"')
+    b += section('white', 'eventos', ('Para quem', 'Who it is for'), ('Escolha o seu evento', 'Pick your event'), tabs('ev',
+        ('festa', ('Festas e festivais', 'Parties and festivals'), panel(
+            ('A noite inteira num só sistema, e o público a participar do telemóvel.', 'The whole night in one system, with the crowd taking part from their phones.'),
+            [('Bilhetes, promoters e mesas VIP', 'Tickets, promoters and VIP tables'), ('Pedidos ao DJ e dedicatórias no ecrã gigante', 'Requests to the DJ and shout-outs on the big screen'),
+             ('Vaquinha do grupo para a mesa ou a garrafa', 'A group kitty for the table or the bottle'), ('Contas da noite fechadas antes de sair', 'The night\'s accounts closed before you leave')],
+            'festas', ('Ver as festas', 'See parties'))),
+        ('casa', ('Casamentos e privados', 'Weddings and private'), panel(
+            ('Casamentos, lobolos, noivados, aniversários e baptizados, do convite ao obrigado.', 'Weddings, lobolos, engagements, birthdays and christenings, from invitation to thank-you.'),
+            [('Convite digital por WhatsApp, SMS ou e-mail', 'Digital invitation by WhatsApp, SMS or e-mail'), ('Confirmações, acompanhantes e restrições alimentares', 'RSVPs, plus-ones and dietary needs'),
+             ('Plano de mesas e entrada com QR', 'Seating plan and QR entry'), ('Presentes e envelope digital', 'Gifts and a digital envelope')],
+            'casamentos', ('Ver os casamentos', 'See weddings'))),
+        ('desp', ('Desporto', 'Sport'), panel(
+            ('Provado nos Jogos da Juventude da AUSC: do refeitório ao pódio.', 'Proven at the AUSC Youth Games: from the dining hall to the podium.'),
+            [('Lugares marcados, passes de época e acreditação', 'Assigned seats, season passes and accreditation'), ('Marcador ao vivo, classificações e quadros eliminatórios', 'Live scores, standings and knockout brackets'),
+             ('Quadro de medalhas no telemóvel de todos', 'Medal table on everyone\'s phone'), ('Resultados publicados sozinhos nas redes', 'Results posted to social media on their own')],
+            'clientes', ('Ver o caso real', 'See the real case'))),
+        ('conf', ('Conferências e feiras', 'Conferences and fairs'), panel(
+            ('Inscrições, crachás e serviços controlados, com relatórios para os parceiros.', 'Registration, badges and services under control, with reports for partners.'),
+            [('Inscrições e crachás impressos ou no telemóvel', 'Registration and badges, printed or on the phone'), ('Agenda, salas e expositores', 'Agenda, rooms and exhibitors'),
+             ('Refeições e serviços lidos por crachá', 'Meals and services scanned by badge'), ('Leads dos expositores e relatórios para patrocinadores', 'Exhibitor leads and sponsor reports')],
+            'admin', ('Ver a gestão', 'See management'))),
+        ('inst', ('Institucionais e galas', 'Institutional and galas'), panel(
+            ('Convidados de honra, protocolo e acessos por zona, sem listas em papel.', 'Guests of honour, protocol and access by zone, with no paper lists.'),
+            [('Listas de convidados com aprovação', 'Guest lists with approval'), ('Acessos por zona e por hora', 'Access by zone and by time'),
+             ('Protocolo recebe cada pessoa pelo nome', 'Protocol greets each person by name'), ('Relatórios para parceiros e patrocinadores', 'Reports for partners and sponsors')],
+            'admin', ('Ver a gestão', 'See management')))))
+
+    night = mock(('A noite agora', 'Tonight, now'), [
+        (('Dentro do recinto', 'Inside the venue'), '1 284'), (('Fila no bar 2', 'Queue at bar 2'), '3 min'),
+        (('Promoter n.º 1', 'Top promoter'), '212'), (('Mesa 12 · mínimo', 'Table 12 · minimum'), '80%'),
+        (('Pedidos ao DJ', 'DJ requests'), '37'), (('Vaquinhas abertas', 'Open group kitties'), '19')],
+        ('Lotação a 86%. Aviso enviado às portas.', 'Capacity at 86%. Alert sent to the gates.'), 'live dark-card')
+    party = '<div class="split"><div>' + t('p', 'Bilhetes e pulseiras são só o princípio. O eKuEvents põe a festa no telemóvel de cada pessoa e a noite inteira no ecrã do organizador.', 'Tickets and wristbands are only the start. eKuEvents puts the party on everyone\'s phone and the whole night on the organiser\'s screen.', 'class="lead"') + t('h3', 'Para quem dança', 'For the crowd') + ticks(
+        ('Pede a música ao DJ e paga o pedido com a carteira', 'Request a song from the DJ and pay for it from the wallet'),
+        ('Dedicatórias e fotos no ecrã gigante, aprovadas antes de aparecer', 'Shout-outs and photos on the big screen, approved before they appear'),
+        ('Vaquinha: o grupo junta saldo para a mesa ou a garrafa', 'Group kitty: friends pool balance for the table or the bottle'),
+        ('Pacote de aniversário: entrada, bolo e garrafa reservados com o bilhete', 'Birthday pack: entry, cake and bottle booked with the ticket'),
+        ('Happy hour relâmpago anunciado no telemóvel de quem está dentro', 'Flash happy hour announced on the phones of everyone inside'),
+        ('Álbum da noite com a moldura do evento, pronto a partilhar', 'The night\'s album with the event frame, ready to share'),
+        ('Regresso seguro: transporte parceiro pedido à saída', 'Safe ride home: partner transport booked at the exit')) + '</div>' + night + '</div><div class="split"><div>' + t('h3', 'Para quem organiza', 'For the organiser') + ticks(
+        ('Liga dos promoters: ranking ao vivo, metas e prémios', 'Promoter league: live ranking, targets and prizes'),
+        ('Mapa da noite: filas, bares e zonas com mais gente', 'Night map: queues, bars and the busiest zones'),
+        ('Lotação ao momento e alerta antes de encher', 'Live capacity and an alert before it fills up'),
+        ('Lineup, horários e mudanças avisados a todos de uma vez', 'Lineup, set times and changes sent to everyone at once')) + '</div><div>' + t('h3', 'Para quem volta', 'For the regulars') + ticks(
+        ('Clientes fiéis reconhecidos: entrada rápida e ofertas', 'Loyal customers recognised: fast entry and perks'),
+        ('Pontos por cada noite, trocados por bebidas ou bilhetes', 'Points for every night, swapped for drinks or tickets'),
+        ('Pré-venda para quem veio à última edição', 'Presale for people who came to the last edition'),
+        ('Campanhas para a próxima festa a partir de quem veio a esta', 'Campaigns for the next party built from who came to this one')) + '</div></div>'
+    b += section('dark', 'festas', ('Festas e noites', 'Parties and nights'), ('O público também faz a festa', 'The crowd makes the party too'), party)
+
+    invite = mock(('Convite', 'Invitation'), [
+        (('Ana & Tomás', 'Ana & Tomás'), '♥'), (('Sábado, 14 de Fevereiro', 'Saturday, 14 February'), '16h00'),
+        (('Presença', 'Attending'), '2'), (('A sua mesa', 'Your table'), '7')],
+        ('Confirmar · Ver o mapa · Oferecer presente', 'Confirm · See the map · Give a gift'), 'live invite')
+    wedding = '<div class="split"><div>' + t('p', 'Casamentos, lobolos, noivados, aniversários e baptizados. Os convidados recebem tudo no telemóvel, e os anfitriões sabem quem vem, onde se senta e o que já chegou.', 'Weddings, lobolos, engagements, birthdays and christenings. Guests get everything on their phone, and the hosts know who is coming, where they sit and what has arrived.', 'class="lead"') + t('h3', 'Para os anfitriões', 'For the hosts') + ticks(
+        ('Lembretes automáticos a quem ainda não respondeu', 'Automatic reminders to anyone who has not replied'),
+        ('Presenças em tempo real no dia, mesa a mesa', 'Live attendance on the day, table by table'),
+        ('Orçamento, fornecedores e pagamentos com prazos', 'Budget, suppliers and payments with due dates'),
+        ('Bar aberto ou com carteira, com o mesmo sistema das festas', 'Open bar or wallet bar, with the same system as parties'),
+        ('Relatório final: quem veio, o que se ofereceu e o que se gastou', 'Final report: who came, what was given and what was spent')) + '</div>' + invite + '</div>' + boxes(
+        (('Convite digital', 'Digital invitation'), ('Com os nomes, as fotos e as cores da festa, enviado por WhatsApp, SMS ou e-mail.', 'With the names, photos and colours of the day, sent by WhatsApp, SMS or e-mail.')),
+        (('Confirmação num toque', 'One-tap RSVP'), ('Sim, não ou talvez, com acompanhantes, crianças e restrições alimentares. Os mais velhos confirmam por SMS ou USSD.', 'Yes, no or maybe, with plus-ones, children and dietary needs. Older guests reply by SMS or USSD.')),
+        (('Mesas sem dor de cabeça', 'Seating without headaches'), ('Plano de mesas feito a arrastar nomes. À chegada, cada convidado vê a sua mesa no telemóvel.', 'A seating plan built by dragging names. On arrival, each guest sees their table on their phone.')),
+        (('Só entra quem foi convidado', 'Only invited guests get in'), ('O convite tem código QR. O protocolo recebe cada convidado pelo nome e sabe quem falta.', 'The invitation carries a QR code. Protocol greets each guest by name and knows who is missing.')),
+        (('Presentes e envelope digital', 'Gifts and digital envelope'), ('Lista de presentes e ofertas em dinheiro por M-Pesa, e-Mola ou cartão, cada uma com a sua mensagem.', 'A gift list and cash gifts by M-Pesa, e-Mola or card, each with its own message.')),
+        (('O dia e o depois', 'The day and after'), ('Programa, mapa, transporte e alojamento para quem vem de fora. Depois, o álbum feito pelos convidados e um obrigado a cada um.', 'Schedule, map, transport and lodging for guests from out of town. Afterwards, an album made by the guests and a thank-you to each one.')))
+    b += section('white', 'casamentos', ('Casamentos e eventos privados', 'Weddings and private events'), ('Do convite ao obrigado', 'From the invitation to the thank-you'), wedding)
     b += section('', 'produto', ('Porquê eKuEvents', 'Why eKuEvents'), ('Menos filas, menos papel, menos dúvidas', 'Fewer queues, less paper, fewer doubts'), boxes(
         (('Ninguém passa duas vezes', 'No one gets in twice'), ('Cada crachá é verificado na hora. O ecrã diz autorizado ou recusado, e porquê.', 'Every badge is checked on the spot. The screen says authorised or refused, and why.')),
         (('Números no momento', 'Numbers as it happens'), ('A organização vê quantas pessoas foram servidas, onde e quando, sem esperar pelo fim do dia.', 'Organisers see how many people were served, where and when, without waiting for the end of the day.')),
@@ -173,6 +256,8 @@ def home():
     b += section('white', 'clientes', ('Clientes', 'Clients'), ('Quem usa o eKuEvents', 'Who uses eKuEvents'), case)
     faq = ''.join(f'<details>{t("summary", *q)}{t("p", *a)}</details>' for q, a in [
         (('Serve para eventos que não são desportivos?', 'Does it work for non-sport events?'), ('Sim. Festas e festivais usam bilhetes, pulseiras e bares. Conferências usam crachás e serviços. Os resultados e medalhas entram quando há competição.', 'Yes. Parties and festivals use tickets, wristbands and bars. Conferences use badges and services. Results and medals come in when there is competition.')),
+        (('Serve para casamentos e festas privadas?', 'Does it work for weddings and private parties?'), ('Sim. Convites, confirmações, mesas, entrada por QR, presentes e álbum, com ou sem bar pago.', 'Yes. Invitations, RSVPs, seating, QR entry, gifts and an album, with or without a paid bar.')),
+        (('Os convidados têm de instalar alguma coisa?', 'Do guests have to install anything?'), ('Não. Tudo abre no navegador do telemóvel, e quem não tem smartphone usa SMS ou USSD.', 'No. Everything opens in the phone browser, and people without a smartphone use SMS or USSD.')),
         (('Precisa de Internet?', 'Does it need Internet?'), ('O recinto tem a sua própria rede local, por isso o portão, as pulseiras e os carregamentos em dinheiro continuam sem Internet. Os pagamentos móveis dependem da rede do operador.', 'The venue has its own local network, so the gate, wristbands and cash top-ups keep working without Internet. Mobile payments depend on the operator\'s network.')),
         (('Quem recebe o dinheiro?', 'Who receives the money?'), ('O organizador, nas suas contas de comerciante M-Pesa, e-Mola ou Thembani Digital. A eKutiva não guarda o dinheiro dos bilhetes nem das carteiras.', 'The organiser, in their own M-Pesa, e-Mola or Thembani Digital merchant accounts. eKutiva does not hold ticket or wallet money.')),
         (('Preciso de pulseiras?', 'Do I need wristbands?'), ('Não. O telemóvel faz o mesmo. As pulseiras e os cartões ficam para quem não quer usar o telemóvel.', 'No. The phone does the same. Wristbands and cards are there for people who would rather not use their phone.')),
@@ -182,7 +267,7 @@ def home():
         (('Pode ter a identidade do nosso evento?', 'Can it carry our event identity?'), ('Sim. O site e os materiais são preparados com o nome, o logótipo e as cores do evento.', 'Yes. The website and materials are prepared with the event name, logo and colours.'))])
     b += section('', 'perguntas', ('Perguntas', 'Questions'), ('Perguntas frequentes', 'Frequently asked questions'), faq)
     b += cta('Vamos preparar o seu evento', 'Let us prepare your event')
-    page('index.html', 'eKuEvents · Gestão de eventos: bilhetes, pagamentos, acessos, resultados e redes sociais', 'Bilhetes, pagamentos com telemóvel, pulseira ou USSD, acessos, refeições, resultados ao vivo, site público e redes sociais automáticas para festas, desporto e conferências.', b)
+    page('index.html', 'eKuEvents · Gestão de eventos: festas, casamentos, bilhetes, pagamentos e resultados', 'Bilhetes, convites, pagamentos com telemóvel, pulseira ou USSD, acessos, resultados ao vivo, site público e redes sociais automáticas para festas, casamentos, desporto e conferências.', b)
 
 # ---------- case: Maputo 2026 ----------
 def maputo():
