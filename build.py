@@ -44,6 +44,7 @@ def page(path, title, description, body):
 {body}</main>
 <footer><div class="wrap">© 2026 eKuEvents · eKutiva Solutions, Maputo · <a href="{CONTACT}">LinkedIn</a></div></footer>
 <script src="{base}lang.js"></script>
+<script src="{base}site.js"></script>
 </body>
 </html>
 '''
@@ -68,6 +69,70 @@ def mock(head, rows, foot, cls='live'):
     body = ''.join(f'<div>{t("span", *k)}<b>{escape(v)}</b></div>' for k, v in rows)
     return f'<figure><div class="post {cls}"><header><img src="img/mark.svg" alt="">{t("strong", *head)}</header><div class="rows">{body}</div>{t("p", *foot)}</div>{t("figcaption", "Exemplo ilustrativo", "Illustrative example")}</figure>'
 
+def browser(url, inner):
+    return f'<div class="browser"><div class="bar"><i></i><i></i><i></i><span>{escape(url)}</span></div><div class="screen">{inner}</div></div>'
+
+def qr():
+    # a fixed QR-like pattern, drawn as SVG squares (illustrative, not a real code)
+    import random
+    r = random.Random(7)
+    cells = [(x, y) for x in range(21) for y in range(21) if r.random() < 0.45]
+    for cx, cy in ((0, 0), (14, 0), (0, 14)):
+        cells = [c for c in cells if not (cx <= c[0] < cx + 7 and cy <= c[1] < cy + 7)]
+        cells += [(cx + i, cy + j) for i in range(7) for j in range(7) if i in (0, 6) or j in (0, 6) or (2 <= i <= 4 and 2 <= j <= 4)]
+    rects = ''.join(f'<rect x="{x}" y="{y}" width="1" height="1"/>' for x, y in cells)
+    return f'<svg class="qr" viewBox="-1 -1 23 23" aria-hidden="true"><rect x="-1" y="-1" width="23" height="23" fill="#fff"/><g fill="#101014">{rects}</g></svg>'
+
+def mock_party():
+    tiers = ''.join(f'<div class="tier">{t("span", *n)}<b>{p}</b>{t("small", *note)}</div>' for n, p, note in [
+        (('Normal', 'Standard'), '500 MT', ('Últimos 40', 'Last 40')), (('VIP', 'VIP'), '1 500 MT', ('Bar exclusivo', 'Private bar')), (('Mesa 6 pessoas', 'Table for 6'), '12 000 MT', ('Garrafa incluída', 'Bottle included'))])
+    return ('<div class="m m-party"><div class="top"><b>NOITE ÂMBAR</b>' + t('span', 'Lineup · Bilhetes · Mesas', 'Lineup · Tickets · Tables') + '</div><div class="cols"><div>'
+            + t('span', 'Sáb, 9 Jan · 22h00 · Maputo', 'Sat, 9 Jan · 10 pm · Maputo', 'class="when"') + '<h4>Noite Âmbar</h4>'
+            + '<div class="chips"><span>DJ Mel</span><span>Kota B</span><span>Banda Lume</span></div><div class="tiers">' + tiers + '</div>'
+            + t('span', 'Comprar bilhete', 'Buy ticket', 'class="btn"') + '</div><div class="side">'
+            + '<div class="card">' + t('small', 'Pedir música · 50 MT', 'Request a song · 50 MT') + t('b', 'Na fila: 4 pedidos', 'In the queue: 4 requests') + '</div>'
+            + '<div class="card">' + t('small', 'Vaquinha da mesa 7', 'Table 7 kitty') + '<b>8 400 MT</b><i style="--w:70%"></i></div>'
+            + '<div class="card">' + t('small', 'No ecrã gigante', 'On the big screen') + t('b', 'Parabéns, Nádia! 🎉', 'Happy birthday, Nádia! 🎉') + '</div></div></div></div>')
+
+def mock_wedding():
+    count = ''.join(f'<div><b>{n}</b>{t("small", *l)}</div>' for n, l in [('46', ('dias', 'days')), ('06', ('horas', 'hours')), ('12', ('min', 'min'))])
+    cards = ''.join(f'<div>{t("small", *a)}{t("b", *b)}</div>' for a, b in [
+        (('Cerimónia', 'Ceremony'), ('15h00', '3 pm')), (('Copo-d\'água', 'Reception'), ('18h00', '6 pm')), (('Presentes', 'Gifts'), ('Lista e envelope', 'List and envelope'))])
+    return ('<div class="m m-wed"><div class="top"><b>A &amp; T</b>' + t('span', 'O dia · Confirmar · Presentes · Fotos', 'The day · RSVP · Gifts · Photos') + '</div>'
+            + t('span', 'Vamos casar', 'We are getting married', 'class="when"') + '<h4>Ana <em>&amp;</em> Tomás</h4>'
+            + t('p', 'Sábado, 13 de Fevereiro de 2027 · Maputo', 'Saturday, 13 February 2027 · Maputo') + f'<div class="count">{count}</div>'
+            + '<div class="rsvp">' + t('span', 'Confirmo presença', 'I will be there', 'class="btn"') + t('span', 'Não posso ir', 'I can\'t come', 'class="btn ghost"') + '</div>'
+            + f'<div class="cards">{cards}</div></div>')
+
+def mock_conf():
+    agenda = ''.join(f'<li><b>{h}</b>{t("span", *x)}</li>' for h, x in [
+        ('09:00', ('Abertura', 'Opening')), ('10:30', ('Pagamentos móveis em Moçambique', 'Mobile payments in Mozambique')), ('14:00', ('Painel: dados e privacidade', 'Panel: data and privacy')), ('16:30', ('Networking e expositores', 'Networking and exhibitors'))])
+    return ('<div class="m m-conf"><div class="top"><b>FÓRUM DIGITAL</b>' + t('span', 'Agenda · Oradores · Inscrição', 'Agenda · Speakers · Register') + '</div><div class="cols"><div>'
+            + t('span', '18 e 19 de Março de 2027 · Maputo', '18 and 19 March 2027 · Maputo', 'class="when"') + '<h4>Fórum Digital Maputo</h4>'
+            + '<div class="nums">' + ''.join(f'<div><b>{n}</b>{t("small", *l)}</div>' for n, l in [('40', ('oradores', 'speakers')), ('12', ('sessões', 'sessions')), ('800', ('lugares', 'seats'))]) + '</div>'
+            + f'<ul class="agenda">{agenda}</ul></div><div class="badge">' + t('small', 'Crachá', 'Badge') + '<b>Helena M.</b>' + t('span', 'Oradora · Dia 1 e 2', 'Speaker · Days 1 and 2') + qr() + '</div></div></div>')
+
+def mock_gala():
+    rows = ''.join(f'<div>{t("small", *a)}{t("b", *b)}</div>' for a, b in [
+        (('Convite', 'Invitation'), ('N.º 0142', 'No. 0142')), (('Mesa', 'Table'), ('Honra 2', 'Honour 2')), (('Traje', 'Dress code'), ('Gala', 'Black tie')), (('Protocolo', 'Protocol'), ('Confirmado', 'Confirmed'))])
+    return ('<div class="m m-gala"><div class="top"><b>GALA DE MÉRITO</b>' + t('span', 'Programa · Convidados · Acesso', 'Programme · Guests · Access') + '</div><div class="cols"><div>'
+            + t('span', 'Sexta, 26 de Fevereiro de 2027 · 19h30', 'Friday, 26 February 2027 · 7.30 pm', 'class="when"') + '<h4>Gala de Mérito 2027</h4>'
+            + t('p', 'Uma noite para reconhecer quem fez a diferença.', 'An evening to honour those who made a difference.')
+            + f'<div class="rows">{rows}</div>' + t('span', 'Mostrar convite à entrada', 'Show invitation at the door', 'class="btn"') + '</div><div class="pass">' + qr() + t('small', 'Válido para 1 pessoa', 'Valid for 1 person') + '</div></div></div>')
+
+def hero_slider():
+    slides = [
+        ('festa', ('Festa', 'Party'), 'noite-ambar · bilhetes', mock_party()),
+        ('casamento', ('Casamento', 'Wedding'), 'ana-e-tomas · convite', mock_wedding()),
+        ('desporto', ('Desporto', 'Sport'), 'auscregion5maputo2026.co.mz · medalhas', '<img src="img/web-medals.jpg" width="1100" height="773" alt="Quadro de medalhas dos Jogos da Juventude">'),
+        ('conferencia', ('Conferência', 'Conference'), 'forum-digital · agenda', mock_conf()),
+        ('gala', ('Gala', 'Gala'), 'gala-de-merito · convite', mock_gala())]
+    track = ''.join(f'<div class="slide" id="s-{k}" role="group" aria-label="{escape(l[0])}">{browser(u, body)}</div>' for k, l, u, body in slides)
+    dots = ''.join(t('button', *l, f'type="button" class="dot" data-i="{i}" aria-current="{"true" if i == 0 else "false"}"') for i, (k, l, u, b) in enumerate(slides))
+    return ('<div class="slider" aria-roledescription="carousel" aria-label="Exemplos de páginas por tipo de evento">'
+            f'<div class="slides" tabindex="0">{track}</div><div class="ctrl">{dots}<span class="arrows"><button type="button" class="prev" aria-label="Anterior">‹</button><button type="button" class="next" aria-label="Seguinte">›</button></span></div>'
+            + t('p', 'Exemplos ilustrativos. O desporto é o site real dos Jogos da Juventude.', 'Illustrative examples. Sport is the real Youth Games website.', 'class="note"') + '</div>')
+
 # ---------- product page ----------
 def home():
     b = ''
@@ -76,7 +141,7 @@ def home():
             + t('p', 'Do convite ou do primeiro bilhete ao fecho das contas: entradas, pagamentos com o telemóvel ou a pulseira, USSD para qualquer telemóvel, festas onde o público participa, casamentos sem papel, resultados ao vivo e redes sociais automáticas.', 'From the invitation or the first ticket to the final accounts: entry, payment by phone or wristband, USSD for any phone, parties where the crowd takes part, paper-free weddings, live results and automatic social media.', 'class="lead"')
             + t('a', 'Pedir uma demonstração', 'Request a demonstration', f'class="button" href="{CONTACT}"')
             + t('a', 'Ver um caso real', 'See a real case', 'class="button ghost" href="casos/maputo-2026/"'))
-    b += f'<section><div class="wrap split"><div>{hero}</div><img class="frame" src="img/web-medals.jpg" width="1100" height="773" alt="Quadro de medalhas ao vivo"></div></section>\n'
+    b += f'<section><div class="wrap split"><div>{hero}</div>{hero_slider()}</div></section>\n'
     b += ticker(('Festas', 'Parties'), ('Festivais', 'Festivals'), ('Casamentos', 'Weddings'), ('Lobolos', 'Lobolos'), ('Aniversários', 'Birthdays'), ('Baptizados', 'Christenings'),
                 ('Concertos', 'Concerts'), ('Galas', 'Galas'), ('Jogos', 'Games'), ('Torneios', 'Tournaments'), ('Conferências', 'Conferences'), ('Feiras', 'Fairs'))
     b += section('dark', 'numeros', ('Primeiro evento', 'First event'), ('Já usado num evento internacional', 'Already used at an international event'),
@@ -135,7 +200,7 @@ def home():
     b += section('dark', 'festas', ('Festas e noites', 'Parties and nights'), ('O público também faz a festa', 'The crowd makes the party too'), party)
 
     invite = mock(('Convite', 'Invitation'), [
-        (('Ana & Tomás', 'Ana & Tomás'), '♥'), (('Sábado, 14 de Fevereiro', 'Saturday, 14 February'), '16h00'),
+        (('Ana & Tomás', 'Ana & Tomás'), '♥'), (('Sábado, 13 de Fevereiro', 'Saturday, 13 February'), '16h00'),
         (('Presença', 'Attending'), '2'), (('A sua mesa', 'Your table'), '7')],
         ('Confirmar · Ver o mapa · Oferecer presente', 'Confirm · See the map · Give a gift'), 'live invite')
     wedding = '<div class="split"><div>' + t('p', 'Casamentos, lobolos, noivados, aniversários e baptizados. Os convidados recebem tudo no telemóvel, e os anfitriões sabem quem vem, onde se senta e o que já chegou.', 'Weddings, lobolos, engagements, birthdays and christenings. Guests get everything on their phone, and the hosts know who is coming, where they sit and what has arrived.', 'class="lead"') + t('h3', 'Para os anfitriões', 'For the hosts') + ticks(
