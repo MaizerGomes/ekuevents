@@ -206,3 +206,6 @@ img[height="1000"]{max-width:290px;margin:0 auto}
 .album .t5{background:linear-gradient(160deg,#3a2f4a,#d4a24c)}
 @media(max-width:700px){.stream{grid-template-columns:1fr}.stream .side{border-left:0;border-top:2px solid var(--hi)}}
 @media(prefers-reduced-motion:reduce){.stream .live::before{animation:none}}
+.chart .bar{grid-template-columns:110px 1fr 48px}
+.chart .bar span:first-child{font-size:15px}
+.chart .bar i{background:linear-gradient(90deg,var(--accent),var(--alt))}

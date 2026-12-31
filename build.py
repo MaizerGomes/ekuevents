@@ -145,7 +145,7 @@ def home():
     b += ticker(('Festas', 'Parties'), ('Festivais', 'Festivals'), ('Casamentos', 'Weddings'), ('Lobolos', 'Lobolos'), ('Aniversários', 'Birthdays'), ('Baptizados', 'Christenings'),
                 ('Concertos', 'Concerts'), ('Galas', 'Galas'), ('Jogos', 'Games'), ('Torneios', 'Tournaments'), ('Conferências', 'Conferences'), ('Feiras', 'Fairs'))
     b += section('dark', 'numeros', ('Primeiro evento', 'First event'), ('Já usado num evento internacional', 'Already used at an international event'),
-        stats(('11', ('delegações', 'delegations')), ('15', ('modalidades', 'sports')), ('15', ('locais', 'venues')), ('1 000+', ('provas no programa', 'events on the programme'))))
+        stats(('11', ('delegações', 'delegations')), ('15', ('modalidades', 'sports')), ('13', ('locais', 'venues')), ('684', ('medalhas atribuídas', 'medals awarded'))))
 
     def panel(lead, items, href, more):
         return t('p', *lead, 'class="lead"') + ticks(*items) + t('a', *more, f'class="button" href="#{href}"')
@@ -353,7 +353,7 @@ def home():
         ('Uma correcção nunca é publicada duas vezes', 'A correction is never posted twice')) + '</div><figure>' + post + t('figcaption', 'Exemplo ilustrativo', 'Illustrative example') + '</figure></div>'
     b += section('dark', 'social', ('Redes sociais', 'Social media'), ('As suas redes publicam sozinhas', 'Your channels post themselves'), social)
     case = ('<div class="split"><a href="casos/maputo-2026/"><img class="frame" src="img/web-home.jpg" width="1100" height="773" loading="lazy" alt="Site dos Jogos da Juventude em Maputo"></a><div>'
-            + t('h3', 'Jogos da Juventude da Região 5 da AUSC', 'AUSC Region 5 Youth Games') + t('p', 'Maputo, Dezembro de 2026. Refeições, serviços, 15 modalidades, site em duas línguas e redes sociais automáticas.', 'Maputo, December 2026. Meals, services, 15 sports, a two-language website and automatic social media.')
+            + t('h3', 'Jogos da Juventude da Região 5 da AUSC', 'AUSC Region 5 Youth Games') + t('p', 'Maputo, Dezembro de 2026. Crachás, refeições e serviços, 15 modalidades, 684 medalhas validadas, site em duas línguas e redes sociais automáticas.', 'Maputo, December 2026. Badges, meals and services, 15 sports, 684 validated medals, a two-language website and automatic social media.')
             + t('a', 'Ler o caso', 'Read the case', 'class="button" href="casos/maputo-2026/"') + '</div></div>')
     b += section('white', 'clientes', ('Clientes', 'Clients'), ('Quem usa o eKuEvents', 'Who uses eKuEvents'), case)
     faq = ''.join(f'<details>{t("summary", *q)}{t("p", *a)}</details>' for q, a in [
@@ -374,23 +374,44 @@ def home():
     page('index.html', 'eKuEvents · Gestão de eventos: festas, casamentos, bilhetes, pagamentos e resultados', 'Bilhetes, convites, pagamentos com telemóvel, pulseira ou USSD, acessos, resultados ao vivo, site público e redes sociais automáticas para festas, casamentos, desporto e conferências.', b)
 
 # ---------- case: Maputo 2026 ----------
+def bars(rows, unit=''):
+    top = max(v for _, v in rows)
+    return '<div class="chart">' + ''.join(f'<div class="bar">{t("span", *l)}<i style="--w:{round(v * 100 / top)}%"></i><span>{v}{unit}</span></div>' for l, v in rows) + '</div>'
+
 def maputo():
     base = '../../'
-    b = ('<section><div class="wrap">' + t('span', 'Caso · Desporto', 'Case · Sport', 'class="eyebrow"') + t('h1', 'Jogos da Juventude em Maputo', 'Youth Games in Maputo')
-         + t('p', 'Jogos da Juventude da Região 5 da AUSC, 3 a 13 de Dezembro de 2026, em Maputo.', 'AUSC Region 5 Youth Games, 3 to 13 December 2026, in Maputo.', 'class="lead"')
-         + t('a', 'Visitar o site do evento', 'Visit the event website', 'class="button" href="https://auscregion5maputo2026.co.mz"') + '</div></section>\n')
-    b += section('dark', 'numeros', ('Em números', 'In numbers'), ('Os Jogos no site', 'The Games on the website'), stats(
-        ('11', ('dias de competição', 'days of competition')), ('11', ('delegações', 'delegations')), ('15', ('modalidades', 'sports')), ('15', ('locais', 'venues')),
-        ('1 000+', ('provas no programa', 'events on the programme')), ('680+', ('medalhas no quadro', 'medals on the table'))))
-    story = boxes(
-        (('O desafio', 'The challenge'), ('Atletas, oficiais e voluntários servidos em vários locais, e resultados de muitas modalidades a sair ao mesmo tempo.', 'Athletes, officials and volunteers served at several places, and results from many sports arriving at once.')),
-        (('A solução', 'The solution'), ('Crachás lidos em terminais portáteis, um painel para a organização, um site público em português e inglês e publicação automática nas redes.', 'Badges read on handhelds, a panel for the organisers, a public website in Portuguese and English and automatic social posting.')),
-        (('O resultado', 'The outcome'), ('Os serviços foram controlados por crachá e o público seguiu os resultados e as medalhas pelo telemóvel.', 'Services were controlled by badge and the public followed results and medals on their phones.')))
-    b += section('', 'historia', ('A história', 'The story'), ('Do refeitório ao pódio', 'From the dining hall to the podium'), story)
-    gallery = '<div class="split">' + fig(base, 'web-home', ('Página inicial com as notícias do dia', 'Home page with the news of the day')) + fig(base, 'web-medals', ('Quadro de medalhas', 'Medal table')) + '</div>'
-    b += section('white', 'imagens', ('Imagens', 'Pictures'), ('O site durante os Jogos', 'The website during the Games'), gallery)
+    hero = (t('span', 'Caso · Desporto', 'Case · Sport', 'class="eyebrow"') + t('h1', 'Jogos da Juventude em Maputo', 'Youth Games in Maputo')
+            + t('p', 'Jogos da Juventude da Região 5 da AUSC, 3 a 13 de Dezembro de 2026. Onze delegações da África Austral, quinze modalidades e treze locais, com crachás, serviços, resultados e medalhas no mesmo sistema.', 'AUSC Region 5 Youth Games, 3 to 13 December 2026. Eleven Southern African delegations, fifteen sports and thirteen venues, with badges, services, results and medals in one system.', 'class="lead"')
+            + t('a', 'Visitar o site do evento', 'Visit the event website', 'class="button" href="https://auscregion5maputo2026.co.mz"')
+            + t('a', 'Pedir uma demonstração', 'Request a demonstration', f'class="button ghost" href="{CONTACT}"'))
+    b = f'<section><div class="wrap split"><div>{hero}</div>' + f'<img class="frame" src="{base}img/web-medals.jpg" width="1100" height="773" alt="Quadro de medalhas dos Jogos">' + '</div></section>\n'
+    b += section('dark', 'numeros', ('Em números', 'In numbers'), ('Os Jogos, contados pelo sistema', 'The Games, counted by the system'), stats(
+        ('11', ('dias', 'days')), ('11', ('delegações', 'delegations')), ('15', ('modalidades', 'sports')), ('13', ('locais', 'venues')),
+        ('176', ('resultados oficiais com medalhas', 'official medal results')), ('684', ('medalhas atribuídas', 'medals awarded'))))
+    days = [(('4 dez', '4 Dec'), 6), (('5 dez', '5 Dec'), 6), (('6 dez', '6 Dec'), 67), (('7 dez', '7 Dec'), 62), (('8 dez', '8 Dec'), 78),
+            (('9 dez', '9 Dec'), 153), (('10 dez', '10 Dec'), 188), (('11 dez', '11 Dec'), 109), (('12 dez', '12 Dec'), 12), (('13 dez', '13 Dec'), 3)]
+    table = [(('África do Sul', 'South Africa'), 176), (('Zimbabué', 'Zimbabwe'), 139), (('Namíbia', 'Namibia'), 83), (('Moçambique', 'Mozambique'), 78), (('Zâmbia', 'Zambia'), 59),
+             (('Angola', 'Angola'), 58), (('Botsuana', 'Botswana'), 33), (('Malawi', 'Malawi'), 32), (('Eswatíni', 'Eswatini'), 18), (('Lesoto', 'Lesotho'), 8)]
+    pace = ('<div class="split"><div>' + t('h3', 'Medalhas por dia', 'Medals per day') + t('p', 'No dia mais intenso, 10 de Dezembro, saíram 188 medalhas. Cada uma foi validada antes de aparecer no quadro.', 'On the busiest day, 10 December, 188 medals were awarded. Each one was validated before it reached the table.') + bars(days)
+            + '</div><div>' + t('h3', 'Medalhas por delegação', 'Medals by delegation') + t('p', '224 ouros, 224 pratas e 236 bronzes. Moçambique, o anfitrião, ficou em quarto lugar, com 25 ouros.', '224 gold, 224 silver and 236 bronze. Mozambique, the host, finished fourth with 25 gold.') + bars(table) + '</div></div>')
+    b += section('white', 'medalhas', ('Medalhas', 'Medals'), ('684 medalhas, nenhuma sem validação', '684 medals, none without validation'), pace)
+    did = boxes(
+        (('Acreditação e crachás', 'Accreditation and badges'), ('Lista do Comité importada de Excel, crachás emitidos, anulados e reemitidos, com o historial de cada pessoa.', 'The Committee list imported from Excel, badges issued, revoked and reissued, with each person\'s history.')),
+        (('Serviços no terreno', 'Services in the field'), ('Refeições, gelo para as equipas médicas e lavandaria, lidos por crachá em terminais portáteis. Uma refeição por pessoa e por serviço.', 'Meals, ice for medical teams and laundry, scanned by badge on handhelds. One meal per person per service.')),
+        (('Excepções com PIN', 'Exceptions with a PIN'), ('Cada recusa mostra o motivo. Só um supervisor autoriza uma excepção, e fica registado quem, quando e porquê.', 'Every refusal shows the reason. Only a supervisor can authorise an exception, and who, when and why are recorded.')),
+        (('Resultados com dupla validação', 'Results checked twice'), ('Um operador introduz, outro responsável aprova com PIN. Correcções e anulações ficam com versão e auditoria.', 'One operator enters, another officer approves with a PIN. Corrections and withdrawals are versioned and audited.')),
+        (('Quadro e classificações sozinhos', 'Tables that build themselves'), ('Medalhas, classificações por grupo e corrida das medalhas calculadas só a partir de resultados publicados.', 'Medals, group standings and the medal race calculated only from published results.')),
+        (('Público informado', 'An informed public'), ('Site em português e inglês, actualizado ao vivo, com cartões para partilhar cada resultado e o quadro de medalhas.', 'A website in Portuguese and English, updated live, with shareable cards for each result and the medal table.')))
+    b += section('', 'feito', ('O que fizemos', 'What we did'), ('Do refeitório ao pódio', 'From the dining hall to the podium'), did)
+    gallery = '<div class="split">' + fig(base, 'web-home', ('Página inicial com o resumo de cada dia', 'Home page with each day\'s summary')) + fig(base, 'autorizado', ('Terminal portátil a autorizar uma refeição', 'Handheld authorising a meal'), 462, 1000) + '</div>'
+    b += section('white', 'imagens', ('Imagens', 'Pictures'), ('O sistema durante os Jogos', 'The system during the Games'), gallery)
+    proof = boxes(
+        (('Os crachás passam a bilhetes', 'Badges become tickets'), ('A mesma leitura que controlou refeições valida entradas, zonas VIP e convites.', 'The same scan that controlled meals validates entry, VIP zones and invitations.')),
+        (('Os terminais passam a bares', 'Handhelds become bars'), ('Os mesmos terminais com impressora vendem, recebem pagamentos e imprimem recibos.', 'The same handhelds with printers sell, take payments and print receipts.')),
+        (('A validação passa às contas', 'Validation moves to the accounts'), ('A regra de quem introduz não ser quem aprova serve as ofertas, as anulações e o fecho da noite.', 'The rule that the person entering is not the person approving covers free drinks, voids and closing the night.')))
+    b += section('dark', 'para-si', ('Para o seu evento', 'For your event'), ('Provado no desporto, pronto para a sua festa', 'Proven in sport, ready for your party'), proof)
     b += cta('Quer o mesmo no seu evento?', 'Want the same at your event?')
-    page('casos/maputo-2026/index.html', 'Jogos da Juventude em Maputo · Caso eKuEvents', 'Como o eKuEvents apoiou os Jogos da Juventude da Região 5 em Maputo, em números e imagens.', b)
+    page('casos/maputo-2026/index.html', 'Jogos da Juventude em Maputo · Caso eKuEvents', 'Como o eKuEvents apoiou os Jogos da Juventude da Região 5 da AUSC em Maputo: 11 delegações, 15 modalidades, 13 locais e 684 medalhas validadas.', b)
 
 home()
 maputo()
