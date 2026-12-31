@@ -229,7 +229,8 @@ def home():
         ('Várias câmaras: palco, pista, campo ou altar', 'Several cameras: stage, dance floor, pitch or altar'),
         ('Chat e reacções ao vivo, moderados pelo organizador', 'Live chat and reactions, moderated by the organiser'),
         ('Qualidade que se ajusta à rede, para quem tem poucos dados', 'Quality that adapts to the network, for people with little data'),
-        ('Repetição e melhores momentos depois do evento', 'Replay and highlights after the event')) + '</div><div>' + t('h3', 'Para quem organiza', 'For the organiser') + ticks(
+        ('Repetição e melhores momentos depois do evento', 'Replay and highlights after the event'),
+        ('Se a transmissão falhar, o reembolso é por escalões, pelo mesmo meio de pagamento', 'If the stream fails, refunds are tiered and go back through the original payment method')) + '</div><div>' + t('h3', 'Para quem organiza', 'For the organiser') + ticks(
         ('Grátis, pago ou só por convite, evento a evento', 'Free, paid or invitation only, event by event'),
         ('Pacotes: bilhete presencial com a transmissão incluída', 'Bundles: an in-person ticket with the stream included'),
         ('Casamentos e lobolos: a família no estrangeiro assiste em privado', 'Weddings and lobolos: family abroad watch in private'),
@@ -247,7 +248,8 @@ def home():
         ('Encontre-se nas fotografias com uma selfie, só para quem aceita', 'Find yourself in the photos with a selfie, only for people who opt in'),
         ('Álbuns por momento: cerimónia, festa, palco, pódio, por dia', 'Albums by moment: ceremony, party, stage, podium, by day'),
         ('Moldura e marca de água do evento ou do patrocinador', 'Frame and watermark of the event or the sponsor'),
-        ('Aprovação antes de publicar: pública, só para quem esteve ou só para convidados', 'Approval before publishing: public, attendees only or guests only'),
+        ('Cada fotografia dos convidados é aprovada pelo organizador antes de aparecer', 'Every guest photo is approved by the organiser before it appears'),
+        ('Galeria pública, só para quem esteve ou só para convidados', 'Gallery public, attendees only or guests only'),
         ('Download grátis, ou venda de fotografias em alta resolução e impressões', 'Free download, or sale of high-resolution photos and prints'),
         ('Partilha num toque e as melhores no ecrã gigante durante o evento', 'One-tap sharing, and the best ones on the big screen during the event')) + '</div>' + album + '</div>'
     b += section('white', 'galeria', ('Galeria do evento', 'Event gallery'), ('Todas as fotografias num só sítio', 'Every photo in one place'), gallery)
@@ -358,8 +360,8 @@ def home():
         (('Serve para eventos que não são desportivos?', 'Does it work for non-sport events?'), ('Sim. Festas e festivais usam bilhetes, pulseiras e bares. Conferências usam crachás e serviços. Os resultados e medalhas entram quando há competição.', 'Yes. Parties and festivals use tickets, wristbands and bars. Conferences use badges and services. Results and medals come in when there is competition.')),
         (('Serve para casamentos e festas privadas?', 'Does it work for weddings and private parties?'), ('Sim. Convites, confirmações, mesas, entrada por QR, presentes e álbum, com ou sem bar pago.', 'Yes. Invitations, RSVPs, seating, QR entry, gifts and an album, with or without a paid bar.')),
         (('Os convidados têm de instalar alguma coisa?', 'Do guests have to install anything?'), ('Não. Tudo abre no navegador do telemóvel, e quem não tem smartphone usa SMS ou USSD.', 'No. Everything opens in the phone browser, and people without a smartphone use SMS or USSD.')),
-        (('A transmissão pode ser paga?', 'Can the stream be paid?'), ('Sim. O acesso vende-se como um bilhete, por M-Pesa, e-Mola, cartão ou USSD. Também pode ser grátis ou só por convite.', 'Yes. Access is sold like a ticket, by M-Pesa, e-Mola, card or USSD. It can also be free or invitation only.')),
-        (('Quem pode ver as fotografias?', 'Who can see the photos?'), ('O organizador decide: públicas, só para quem esteve no evento ou só para convidados.', 'The organiser decides: public, attendees only or guests only.')),
+        (('A transmissão pode ser paga?', 'Can the stream be paid?'), ('Sim. O acesso vende-se como um bilhete, por M-Pesa, e-Mola, cartão ou USSD, ou fica grátis ou só por convite. Se a transmissão falhar, o reembolso é por escalões, pelo mesmo meio de pagamento.', 'Yes. Access is sold like a ticket, by M-Pesa, e-Mola, card or USSD, or it can be free or invitation only. If the stream fails, refunds are tiered and go back through the original payment method.')),
+        (('Quem pode ver as fotografias?', 'Who can see the photos?'), ('O organizador decide: públicas, só para quem esteve no evento ou só para convidados. As fotografias enviadas pelos convidados só aparecem depois de aprovadas.', 'The organiser decides: public, attendees only or guests only. Photos sent by guests only appear once approved.')),
         (('Precisa de Internet?', 'Does it need Internet?'), ('O recinto tem a sua própria rede local, por isso o portão, as pulseiras e os carregamentos em dinheiro continuam sem Internet. Os pagamentos móveis dependem da rede do operador.', 'The venue has its own local network, so the gate, wristbands and cash top-ups keep working without Internet. Mobile payments depend on the operator\'s network.')),
         (('Quem recebe o dinheiro?', 'Who receives the money?'), ('O organizador, nas suas contas de comerciante M-Pesa, e-Mola ou Thembani Digital. A eKutiva não guarda o dinheiro dos bilhetes nem das carteiras.', 'The organiser, in their own M-Pesa, e-Mola or Thembani Digital merchant accounts. eKutiva does not hold ticket or wallet money.')),
         (('Preciso de pulseiras?', 'Do I need wristbands?'), ('Não. O telemóvel faz o mesmo. As pulseiras e os cartões ficam para quem não quer usar o telemóvel.', 'No. The phone does the same. Wristbands and cards are there for people who would rather not use their phone.')),
