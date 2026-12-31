@@ -138,7 +138,7 @@ def home():
     b = ''
     hero = (t('span', 'Festas · Casamentos · Desporto · Conferências', 'Parties · Weddings · Sport · Conferences', 'class="eyebrow"')
             + t('h1', 'O seu evento, sob controlo.', 'Your event, under control.')
-            + t('p', 'Do convite ou do primeiro bilhete ao fecho das contas: entradas, pagamentos com o telemóvel ou a pulseira, USSD para qualquer telemóvel, festas onde o público participa, casamentos sem papel, resultados ao vivo e redes sociais automáticas.', 'From the invitation or the first ticket to the final accounts: entry, payment by phone or wristband, USSD for any phone, parties where the crowd takes part, paper-free weddings, live results and automatic social media.', 'class="lead"')
+            + t('p', 'Do convite ou do primeiro bilhete ao fecho das contas: entradas, pagamentos com o telemóvel ou a pulseira, USSD para qualquer telemóvel, festas onde o público participa, casamentos sem papel, transmissão ao vivo, galeria de fotografias, resultados ao vivo e redes sociais automáticas.', 'From the invitation or the first ticket to the final accounts: entry, payment by phone or wristband, USSD for any phone, parties where the crowd takes part, paper-free weddings, live streaming, a photo gallery, live results and automatic social media.', 'class="lead"')
             + t('a', 'Pedir uma demonstração', 'Request a demonstration', f'class="button" href="{CONTACT}"')
             + t('a', 'Ver um caso real', 'See a real case', 'class="button ghost" href="casos/maputo-2026/"'))
     b += f'<section><div class="wrap split"><div>{hero}</div>{hero_slider()}</div></section>\n'
@@ -216,6 +216,41 @@ def home():
         (('Presentes e envelope digital', 'Gifts and digital envelope'), ('Lista de presentes e ofertas em dinheiro por M-Pesa, e-Mola ou cartão, cada uma com a sua mensagem.', 'A gift list and cash gifts by M-Pesa, e-Mola or card, each with its own message.')),
         (('O dia e o depois', 'The day and after'), ('Programa, mapa, transporte e alojamento para quem vem de fora. Depois, o álbum feito pelos convidados e um obrigado a cada um.', 'Schedule, map, transport and lodging for guests from out of town. Afterwards, an album made by the guests and a thank-you to each one.')))
     b += section('white', 'casamentos', ('Casamentos e eventos privados', 'Weddings and private events'), ('Do convite ao obrigado', 'From the invitation to the thank-you'), wedding)
+    cams = ''.join(t('span', *c, 'class="on"' if i == 0 else '') for i, c in enumerate([('Palco', 'Stage'), ('Pista', 'Dance floor'), ('Bar VIP', 'VIP bar')]))
+    chat = ''.join(f'<li><b>{n}</b>{t("span", *m)}</li>' for n, m in [('Lúcia, Lisboa', ('Que som! 🔥', 'What a sound! 🔥')), ('Edson, Joanesburgo', ('Saudades de Maputo', 'Missing Maputo')), ('Rita', ('Melhor noite do ano!', 'Best night of the year!'))])
+    player = ('<figure><div class="stream"><div class="video"><span class="live">' + t('b', 'Ao vivo', 'Live') + '</span>' + t('span', '2 431 a assistir', '2,431 watching', 'class="viewers"')
+              + '<div class="play">▶</div><div class="title">' + t('b', 'Noite Âmbar · Palco principal', 'Noite Âmbar · Main stage') + f'<div class="cams">{cams}</div></div><i class="prog"></i></div>'
+              + '<div class="side"><div class="access">' + t('small', 'O seu acesso', 'Your access') + t('b', 'Bilhete virtual · 150 MT', 'Virtual ticket · 150 MT') + t('span', 'Pago com M-Pesa · válido num aparelho', 'Paid with M-Pesa · valid on one device') + '</div>'
+              + f'<ul class="chat">{chat}</ul></div></div>' + t('figcaption', 'Exemplo ilustrativo', 'Illustrative example') + '</figure>')
+    stream = t('p', 'Leve o evento a quem não pode estar: grátis para a família que está longe, ou com acesso pago que se vende como um bilhete.', 'Take the event to people who cannot be there: free for family far away, or paid access sold just like a ticket.', 'class="lead"') + player + '<div class="split"><div>' + t('h3', 'Para quem assiste', 'For viewers') + ticks(
+        ('Assiste no telemóvel, no computador ou na televisão, sem instalar nada', 'Watch on a phone, computer or TV, with nothing to install'),
+        ('Acesso pago com M-Pesa, e-Mola, cartão ou USSD, como um bilhete', 'Paid access by M-Pesa, e-Mola, card or USSD, just like a ticket'),
+        ('Bilhete virtual com código: um acesso por pessoa, sem partilha do link', 'Virtual ticket with a code: one access per person, no link sharing'),
+        ('Várias câmaras: palco, pista, campo ou altar', 'Several cameras: stage, dance floor, pitch or altar'),
+        ('Chat e reacções ao vivo, moderados pelo organizador', 'Live chat and reactions, moderated by the organiser'),
+        ('Qualidade que se ajusta à rede, para quem tem poucos dados', 'Quality that adapts to the network, for people with little data'),
+        ('Repetição e melhores momentos depois do evento', 'Replay and highlights after the event')) + '</div><div>' + t('h3', 'Para quem organiza', 'For the organiser') + ticks(
+        ('Grátis, pago ou só por convite, evento a evento', 'Free, paid or invitation only, event by event'),
+        ('Pacotes: bilhete presencial com a transmissão incluída', 'Bundles: an in-person ticket with the stream included'),
+        ('Casamentos e lobolos: a família no estrangeiro assiste em privado', 'Weddings and lobolos: family abroad watch in private'),
+        ('Desporto: marcador e resultados por cima da imagem', 'Sport: score and results over the picture'),
+        ('Patrocinador no ecrã e anúncios nos intervalos', 'Sponsor on screen and adverts in the breaks'),
+        ('Quantos assistem, de onde e quanto rendeu, ao momento', 'How many are watching, from where and what it earned, as it happens')) + '</div></div>'
+    b += section('dark', 'transmissao', ('Transmissão ao vivo', 'Live streaming'), ('Quem não vem também assiste', 'Those who cannot come still watch'), stream)
+
+    tiles = ''.join(f'<div class="tile t{i}">{t("span", *l)}<b>{n}</b></div>' for i, (l, n) in enumerate([
+        (('Cerimónia', 'Ceremony'), '124'), (('Pista', 'Dance floor'), '312'), (('Palco', 'Stage'), '208'), (('Pódio', 'Podium'), '48'), (('Convidados', 'Guests'), '536'), (('Bastidores', 'Backstage'), '71')]))
+    album = ('<figure><div class="album"><div class="found">' + t('b', 'Está em 17 fotografias', 'You are in 17 photos') + t('span', 'Procurar com uma selfie', 'Search with a selfie', 'class="btn"') + f'</div><div class="tiles">{tiles}</div></div>'
+             + t('figcaption', 'Exemplo ilustrativo', 'Illustrative example') + '</figure>')
+    gallery = '<div class="split"><div>' + t('p', 'Fotógrafos oficiais e convidados enviam as fotografias para a mesma galeria, com a marca do evento, e cada pessoa encontra as suas.', 'Official photographers and guests send their photos to one gallery, with the event brand, and everyone finds their own.', 'class="lead"') + ticks(
+        ('Fotógrafos carregam do terreno, convidados enviam pelo QR da mesa ou do bilhete', 'Photographers upload from the field, guests send through the QR on the table or ticket'),
+        ('Encontre-se nas fotografias com uma selfie, só para quem aceita', 'Find yourself in the photos with a selfie, only for people who opt in'),
+        ('Álbuns por momento: cerimónia, festa, palco, pódio, por dia', 'Albums by moment: ceremony, party, stage, podium, by day'),
+        ('Moldura e marca de água do evento ou do patrocinador', 'Frame and watermark of the event or the sponsor'),
+        ('Aprovação antes de publicar: pública, só para quem esteve ou só para convidados', 'Approval before publishing: public, attendees only or guests only'),
+        ('Download grátis, ou venda de fotografias em alta resolução e impressões', 'Free download, or sale of high-resolution photos and prints'),
+        ('Partilha num toque e as melhores no ecrã gigante durante o evento', 'One-tap sharing, and the best ones on the big screen during the event')) + '</div>' + album + '</div>'
+    b += section('white', 'galeria', ('Galeria do evento', 'Event gallery'), ('Todas as fotografias num só sítio', 'Every photo in one place'), gallery)
     b += section('', 'produto', ('Porquê eKuEvents', 'Why eKuEvents'), ('Menos filas, menos papel, menos dúvidas', 'Fewer queues, less paper, fewer doubts'), boxes(
         (('Ninguém passa duas vezes', 'No one gets in twice'), ('Cada crachá é verificado na hora. O ecrã diz autorizado ou recusado, e porquê.', 'Every badge is checked on the spot. The screen says authorised or refused, and why.')),
         (('Números no momento', 'Numbers as it happens'), ('A organização vê quantas pessoas foram servidas, onde e quando, sem esperar pelo fim do dia.', 'Organisers see how many people were served, where and when, without waiting for the end of the day.')),
@@ -323,6 +358,8 @@ def home():
         (('Serve para eventos que não são desportivos?', 'Does it work for non-sport events?'), ('Sim. Festas e festivais usam bilhetes, pulseiras e bares. Conferências usam crachás e serviços. Os resultados e medalhas entram quando há competição.', 'Yes. Parties and festivals use tickets, wristbands and bars. Conferences use badges and services. Results and medals come in when there is competition.')),
         (('Serve para casamentos e festas privadas?', 'Does it work for weddings and private parties?'), ('Sim. Convites, confirmações, mesas, entrada por QR, presentes e álbum, com ou sem bar pago.', 'Yes. Invitations, RSVPs, seating, QR entry, gifts and an album, with or without a paid bar.')),
         (('Os convidados têm de instalar alguma coisa?', 'Do guests have to install anything?'), ('Não. Tudo abre no navegador do telemóvel, e quem não tem smartphone usa SMS ou USSD.', 'No. Everything opens in the phone browser, and people without a smartphone use SMS or USSD.')),
+        (('A transmissão pode ser paga?', 'Can the stream be paid?'), ('Sim. O acesso vende-se como um bilhete, por M-Pesa, e-Mola, cartão ou USSD. Também pode ser grátis ou só por convite.', 'Yes. Access is sold like a ticket, by M-Pesa, e-Mola, card or USSD. It can also be free or invitation only.')),
+        (('Quem pode ver as fotografias?', 'Who can see the photos?'), ('O organizador decide: públicas, só para quem esteve no evento ou só para convidados.', 'The organiser decides: public, attendees only or guests only.')),
         (('Precisa de Internet?', 'Does it need Internet?'), ('O recinto tem a sua própria rede local, por isso o portão, as pulseiras e os carregamentos em dinheiro continuam sem Internet. Os pagamentos móveis dependem da rede do operador.', 'The venue has its own local network, so the gate, wristbands and cash top-ups keep working without Internet. Mobile payments depend on the operator\'s network.')),
         (('Quem recebe o dinheiro?', 'Who receives the money?'), ('O organizador, nas suas contas de comerciante M-Pesa, e-Mola ou Thembani Digital. A eKutiva não guarda o dinheiro dos bilhetes nem das carteiras.', 'The organiser, in their own M-Pesa, e-Mola or Thembani Digital merchant accounts. eKutiva does not hold ticket or wallet money.')),
         (('Preciso de pulseiras?', 'Do I need wristbands?'), ('Não. O telemóvel faz o mesmo. As pulseiras e os cartões ficam para quem não quer usar o telemóvel.', 'No. The phone does the same. Wristbands and cards are there for people who would rather not use their phone.')),
